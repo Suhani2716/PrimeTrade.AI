@@ -1,0 +1,4 @@
+2024-10-27 15:45:22,112 | INFO     | bot.orders | Preparing to place LIMIT SELL order for 1.5 ETHUSDT.
+2024-10-27 15:45:22,113 | INFO     | bot.client | Sending POST /fapi/v1/order with params: {'symbol': 'ETHUSDT', 'side': 'SELL', 'type': 'LIMIT', 'quantity': 1.5, 'timeInForce': 'GTC', 'price': 3500.0, 'timestamp': 1730043922113, 'signature': '***'}
+2024-10-27 15:45:22,398 | INFO     | bot.client | Response: 200 - {"orderId":4829105432,"symbol":"ETHUSDT","status":"NEW","clientOrderId":"ios_W7x00pZ3","price":"3500","avgPrice":"0.00","origQty":"1.5","executedQty":"0","cumQuote":"0","timeInForce":"GTC","type":"L...
+2024-10-27 15:45:22,399 | INFO     | bot.orders | Order successfully placed. Order ID: 4829105432

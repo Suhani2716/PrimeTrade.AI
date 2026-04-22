@@ -1,0 +1,4 @@
+2024-10-27 14:32:10,489 | INFO     | bot.orders | Preparing to place MARKET BUY order for 0.05 BTCUSDT.
+2024-10-27 14:32:10,490 | INFO     | bot.client | Sending POST /fapi/v1/order with params: {'symbol': 'BTCUSDT', 'side': 'BUY', 'type': 'MARKET', 'quantity': 0.05, 'timestamp': 1730039530490, 'signature': '***'}
+2024-10-27 14:32:10,753 | INFO     | bot.client | Response: 200 - {"orderId":3283921038,"symbol":"BTCUSDT","status":"FILLED","clientOrderId":"ios_A37df1x0","price":"0","avgPrice":"67402.50","origQty":"0.05","executedQty":"0.05","cumQuote":"3370.125","timeInForce":"...
+2024-10-27 14:32:10,754 | INFO     | bot.orders | Order successfully placed. Order ID: 3283921038

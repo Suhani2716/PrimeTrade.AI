@@ -1,0 +1,576 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Binance Futures Terminal</title>
+    <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg-color: #0a0e1a;
+            --card-bg: #111827;
+            --accent: #00d4aa;
+            --accent-glow: rgba(0, 212, 170, 0.2);
+            --text-main: #ffffff;
+            --text-dim: #8892a4;
+            --border: #1e2d40;
+            --error: #ff4757;
+            --warning: #ffa502;
+            --success: #2ed573;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            background-color: var(--bg-color);
+            color: var(--text-main);
+            font-family: 'JetBrains Mono', monospace;
+            line-height: 1.5;
+            height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+
+        /* Header */
+        header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 15px 20px;
+            background: var(--card-bg);
+            border-bottom: 1px solid var(--border);
+        }
+
+        .logo {
+            color: var(--accent);
+            font-weight: bold;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .live-dot {
+            width: 8px;
+            height: 8px;
+            background-color: var(--success);
+            border-radius: 50%;
+            animation: pulse-dot 1.5s infinite;
+        }
+
+        @keyframes pulse-dot {
+            0% { box-shadow: 0 0 0 0 rgba(46, 213, 115, 0.7); }
+            70% { box-shadow: 0 0 0 6px rgba(46, 213, 115, 0); }
+            100% { box-shadow: 0 0 0 0 rgba(46, 213, 115, 0); }
+        }
+
+        #clock {
+            color: var(--text-dim);
+            font-size: 0.9em;
+        }
+
+        /* Layout */
+        .container {
+            display: flex;
+            flex: 1;
+            padding: 20px;
+            gap: 20px;
+            overflow: hidden;
+        }
+
+        .left-col {
+            width: 40%;
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+        }
+
+        .right-col {
+            width: 60%;
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+        }
+
+        .card {
+            background: var(--card-bg);
+            border: 1px solid var(--border);
+            padding: 20px;
+            border-radius: 4px;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .card-title {
+            color: var(--text-dim);
+            font-size: 0.85em;
+            margin-bottom: 20px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        /* Form Elements */
+        .form-group {
+            margin-bottom: 15px;
+            display: flex;
+            flex-direction: column;
+        }
+
+        label {
+            font-size: 0.8em;
+            color: var(--text-dim);
+            margin-bottom: 5px;
+        }
+
+        input {
+            background: var(--bg-color);
+            border: 1px solid var(--border);
+            color: var(--text-main);
+            padding: 10px;
+            font-family: inherit;
+            border-radius: 2px;
+            transition: all 0.2s;
+        }
+
+        input:focus {
+            outline: none;
+            border-color: var(--accent);
+            box-shadow: 0 0 0 2px var(--accent-glow);
+        }
+
+        /* Side Buttons */
+        .side-row {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 15px;
+        }
+
+        .side-btn {
+            flex: 1;
+            padding: 12px;
+            background: var(--card-bg);
+            border: 1px solid var(--border);
+            color: var(--text-dim);
+            font-family: inherit;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.2s;
+            border-radius: 2px;
+        }
+
+        .side-btn.active[data-side="BUY"] {
+            background: rgba(46, 213, 115, 0.1);
+            color: var(--success);
+            border-color: var(--success);
+        }
+
+        .side-btn.active[data-side="SELL"] {
+            background: rgba(255, 71, 87, 0.1);
+            color: var(--error);
+            border-color: var(--error);
+        }
+
+        /* Type Segment */
+        .type-seg {
+            display: flex;
+            border: 1px solid var(--border);
+            border-radius: 2px;
+            margin-bottom: 15px;
+            overflow: hidden;
+        }
+
+        .type-btn {
+            flex: 1;
+            padding: 8px;
+            background: var(--card-bg);
+            border: none;
+            border-right: 1px solid var(--border);
+            color: var(--text-dim);
+            font-family: inherit;
+            font-size: 0.8em;
+            cursor: pointer;
+            transition: background 0.2s, color 0.2s;
+        }
+        .type-btn:last-child {
+            border-right: none;
+        }
+
+        .type-btn.active {
+            background: var(--border);
+            color: var(--text-main);
+        }
+
+        /* Submit */
+        .submit-btn {
+            background: var(--accent);
+            color: var(--bg-color);
+            border: none;
+            padding: 15px;
+            font-family: inherit;
+            font-weight: bold;
+            cursor: pointer;
+            width: 100%;
+            margin-top: 10px;
+            border-radius: 2px;
+            transition: opacity 0.2s;
+            position: relative;
+        }
+        .submit-btn:hover {
+            opacity: 0.9;
+        }
+        
+        .submit-btn.loading {
+            color: transparent;
+        }
+        .submit-btn.loading::after {
+            content: "";
+            position: absolute;
+            left: 50%;
+            top: 50%;
+            width: 16px;
+            height: 16px;
+            margin: -8px 0 0 -8px;
+            border: 2px solid rgba(0,0,0,0.2);
+            border-top-color: #000;
+            border-radius: 50%;
+            animation: spin 1s infinite linear;
+        }
+
+        @keyframes spin { 100% { transform: rotate(360deg); } }
+
+        .hidden { display: none !important; }
+
+        .error-text {
+            color: var(--error);
+            font-size: 0.8em;
+            margin-top: 10px;
+        }
+
+        /* Result Panel */
+        .result-panel {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+        }
+        
+        .empty-state {
+            color: var(--text-dim);
+            font-style: italic;
+            text-align: center;
+            margin: auto;
+        }
+
+        .result-card {
+            background: var(--bg-color);
+            border: 1px solid var(--success);
+            padding: 20px;
+            border-radius: 4px;
+            display: none;
+            animation: slideIn 0.3s ease-out;
+            flex: 1;
+        }
+        
+        @keyframes slideIn {
+            from { opacity: 0; transform: translateX(20px); }
+            to { opacity: 1; transform: translateX(0); }
+        }
+        
+        .result-card.failed {
+            border-color: var(--error);
+        }
+
+        .banner {
+            padding: 8px 12px;
+            background: rgba(46, 213, 115, 0.1);
+            color: var(--success);
+            font-weight: bold;
+            margin-bottom: 20px;
+            text-align: center;
+            border-radius: 2px;
+        }
+        .result-card.failed .banner {
+            background: rgba(255, 71, 87, 0.1);
+            color: var(--error);
+        }
+
+        .result-row {
+            display: flex;
+            justify-content: space-between;
+            padding: 8px 0;
+            border-bottom: 1px dashed var(--border);
+            font-size: 0.9em;
+        }
+        .result-row:last-child {
+            border-bottom: none;
+        }
+        .lbl { color: var(--text-dim); }
+        .val { font-weight: bold; }
+        .val.buy { color: var(--success); }
+        .val.sell { color: var(--error); }
+
+        /* Log Panel */
+        .log-panel {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+        }
+
+        .log-container {
+            background: var(--bg-color);
+            flex: 1;
+            padding: 10px;
+            overflow-y: auto;
+            border-radius: 2px;
+            border: 1px solid var(--border);
+            font-size: 0.8em;
+        }
+
+        .log-line {
+            padding: 2px 0;
+            white-space: pre-wrap;
+            word-break: break-all;
+            animation: fadeIn 0.3s ease;
+        }
+        
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+
+        .log-info { color: var(--text-dim); }
+        .log-error { color: var(--error); }
+        .log-warning { color: var(--warning); }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            .container { flex-direction: column; overflow: auto; }
+            .left-col, .right-col { width: 100%; }
+            .log-panel { min-height: 300px; }
+        }
+    </style>
+</head>
+<body>
+
+    <header>
+        <div class="logo">
+            ⬡ BINANCE FUTURES TESTNET <div class="live-dot"></div>
+        </div>
+        <div id="clock">--:--:-- UTC</div>
+    </header>
+
+    <div class="container">
+        
+        <!-- LEFT: ORDER FORM -->
+        <div class="left-col card">
+            <div class="card-title">// PLACE ORDER</div>
+            
+            <div class="form-group">
+                <label>Symbol</label>
+                <input type="text" id="inpSymbol" placeholder="BTCUSDT" oninput="this.value = this.value.toUpperCase()">
+            </div>
+
+            <div class="side-row">
+                <button class="side-btn active" data-side="BUY" onclick="setSide('BUY')">BUY</button>
+                <button class="side-btn" data-side="SELL" onclick="setSide('SELL')">SELL</button>
+            </div>
+
+            <div class="type-seg">
+                <button class="type-btn active" onclick="setType('MARKET')">MARKET</button>
+                <button class="type-btn" onclick="setType('LIMIT')">LIMIT</button>
+                <button class="type-btn" onclick="setType('STOP')">STOP</button>
+            </div>
+
+            <div class="form-group">
+                <label>Quantity</label>
+                <input type="number" id="inpQty" placeholder="0.001" step="0.001" min="0">
+            </div>
+
+            <div class="form-group hidden" id="grpPrice">
+                <label>Price</label>
+                <input type="number" id="inpPrice" placeholder="20000.00" step="0.01" min="0">
+            </div>
+
+            <div class="form-group hidden" id="grpStop">
+                <label>Stop Price</label>
+                <input type="number" id="inpStop" placeholder="19000.00" step="0.01" min="0">
+            </div>
+
+            <button class="submit-btn" id="btnSubmit" onclick="executeOrder()">EXECUTE ORDER ▶</button>
+            <div id="formError" class="error-text"></div>
+        </div>
+
+        <!-- RIGHT: RESULTS AND LOGS -->
+        <div class="right-col">
+            
+            <div class="card result-panel">
+                <div class="card-title">// LAST ORDER RESULT</div>
+                <div class="empty-state" id="resEmpty">— awaiting order —</div>
+                
+                <div class="result-card" id="resCard">
+                    <div class="banner" id="resBanner">✓ ORDER PLACED</div>
+                    <div id="resBody">
+                        <!-- rows inserted via JS -->
+                    </div>
+                </div>
+            </div>
+
+            <div class="card log-panel">
+                <div class="card-title">// SYSTEM LOG</div>
+                <div class="log-container" id="logContainer">
+                    <!-- logs go here -->
+                </div>
+            </div>
+            
+        </div>
+    </div>
+
+    <script>
+        // Clock
+        setInterval(() => {
+            const now = new Date();
+            document.getElementById('clock').innerText = now.toISOString().split('T')[1].split('.')[0] + ' UTC';
+        }, 1000);
+
+        // State
+        let currentSide = 'BUY';
+        let currentType = 'MARKET';
+
+        function setSide(side) {
+            currentSide = side;
+            document.querySelectorAll('.side-btn').forEach(btn => {
+                if (btn.dataset.side === side) btn.classList.add('active');
+                else btn.classList.remove('active');
+            });
+        }
+
+        function setType(type) {
+            currentType = type;
+            document.querySelectorAll('.type-btn').forEach(btn => {
+                if (btn.innerText === type) btn.classList.add('active');
+                else btn.classList.remove('active');
+            });
+
+            const grpPrice = document.getElementById('grpPrice');
+            const grpStop = document.getElementById('grpStop');
+
+            grpPrice.classList.add('hidden');
+            grpStop.classList.add('hidden');
+
+            if (type === 'LIMIT' || type === 'STOP') grpPrice.classList.remove('hidden');
+            if (type === 'STOP') grpStop.classList.remove('hidden');
+        }
+
+        async function executeOrder() {
+            const sym = document.getElementById('inpSymbol').value;
+            const rawQty = document.getElementById('inpQty').value;
+            const qty = rawQty ? parseFloat(rawQty) : 0;
+            const rawPrice = document.getElementById('inpPrice').value;
+            const price = rawPrice ? parseFloat(rawPrice) : null;
+            const rawStop = document.getElementById('inpStop').value;
+            const stop = rawStop ? parseFloat(rawStop) : null;
+            
+            const btn = document.getElementById('btnSubmit');
+            const errDiv = document.getElementById('formError');
+            
+            errDiv.innerText = '';
+            btn.classList.add('loading');
+            
+            const payload = {
+                symbol: sym || "",
+                side: currentSide,
+                order_type: currentType,
+                quantity: qty,
+                price: price,
+                stop_price: stop
+            };
+
+            try {
+                const res = await fetch('/api/place-order', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(payload)
+                });
+                const data = await res.json();
+                
+                showResult(data, payload);
+            } catch (e) {
+                showResult({ success: false, error: e.message }, payload);
+            } finally {
+                btn.classList.remove('loading');
+            }
+        }
+
+        function showResult(data, payload) {
+            document.getElementById('resEmpty').style.display = 'none';
+            const card = document.getElementById('resCard');
+            const banner = document.getElementById('resBanner');
+            const body = document.getElementById('resBody');
+            
+            card.style.display = 'block';
+            card.className = 'result-card' + (data.success ? '' : ' failed');
+            
+            banner.innerText = data.success ? '✓ ORDER PLACED' : '✗ ORDER FAILED';
+            
+            if (!data.success) {
+                body.innerHTML = `<div class="error-text" style="font-weight:bold; margin-top:0;">Error: ${data.error}</div>`;
+                return;
+            }
+
+            const r = data.result;
+            const sideClass = r.side === 'BUY' ? 'buy' : 'sell';
+            
+            body.innerHTML = `
+                <div class="result-row"><span class="lbl">Order ID</span> <span class="val">${r.order_id || 'N/A'}</span></div>
+                <div class="result-row"><span class="lbl">Symbol</span> <span class="val">${r.symbol}</span></div>
+                <div class="result-row"><span class="lbl">Side</span> <span class="val ${sideClass}">${r.side}</span></div>
+                <div class="result-row"><span class="lbl">Type</span> <span class="val">${r.type}</span></div>
+                <div class="result-row"><span class="lbl">Status</span> <span class="val">${r.status || 'N/A'}</span></div>
+                <div class="result-row"><span class="lbl">Requested Qty</span> <span class="val">${r.orig_qty > 0 ? r.orig_qty : '-'}</span></div>
+                <div class="result-row"><span class="lbl">Target Price</span> <span class="val">${r.price > 0 ? r.price : 'MARKET'}</span></div>
+                <div class="result-row"><span class="lbl">Executed Qty</span> <span class="val">${r.executed_qty > 0 ? r.executed_qty : '0 (Pending)'}</span></div>
+                <div class="result-row"><span class="lbl">Avg Price</span> <span class="val">${r.avg_price > 0 ? r.avg_price : '-'}</span></div>
+            `;
+        }
+
+        // Live Logs
+        let lastLogs = "";
+        async function pollLogs() {
+            try {
+                const res = await fetch('/api/logs');
+                const lines = await res.json();
+                
+                const container = document.getElementById('logContainer');
+                const newLogs = lines.join('\\n');
+                
+                if (newLogs !== lastLogs) {
+                    lastLogs = newLogs;
+                    container.innerHTML = '';
+                    
+                    lines.forEach(line => {
+                        const div = document.createElement('div');
+                        div.className = 'log-line log-info';
+                        
+                        if (line.includes('| ERROR')) div.className = 'log-line log-error';
+                        else if (line.includes('| WARNING')) div.className = 'log-line log-warning';
+                        
+                        div.innerText = line;
+                        container.appendChild(div);
+                    });
+                    
+                    container.scrollTop = container.scrollHeight;
+                }
+            } catch (e) {
+                console.error("Log Poll Error", e);
+            }
+        }
+
+        setInterval(pollLogs, 3000);
+        pollLogs(); // initial
+
+    </script>
+</body>
+</html>
