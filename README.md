@@ -24,7 +24,7 @@ pip install -r requirements.txt
 ### 2. Configuration
 Create a `.env` file in the root directory. You will need a Binance Futures Testnet account to generate these keys.
 ```env
-BINANCE_API_KEY=your_testnet_api_key
+BINANCE_API_KEY=your_testnet_api_key (This the key i got : ER9PUKoj4FnNu3mGHtwzYdiikMakWgcdXM7zvHafmJZYi0GrZDUrEtW8rIsLzmNH) 
 BINANCE_API_SECRET=your_testnet_api_secret
 ```
 
